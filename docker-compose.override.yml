@@ -1,0 +1,31 @@
+# 本机超级热点的持久部署配置。管理员、会话和数据库凭据由 .env 提供。
+x-local-backend: &local-backend
+  SITE_URL: http://127.0.0.1:4320
+  AIHOT_RELEASE: 8fdfcd7
+  LLM_BASE_URL: http://192.168.60.11:30014/app/v1
+  LLM_MODEL: qwen3.7-plus
+  AIHOT_CREDENTIALS_DIR: /run/aihot-credentials
+  COLLECT_ENABLED: "true"
+  MODEL_CALLS_ENABLED: "true"
+
+services:
+  setup:
+    environment: *local-backend
+  api:
+    environment: *local-backend
+    secrets: &model-credentials
+      - source: company-model
+        target: /run/aihot-credentials/models.env
+  worker:
+    environment: *local-backend
+    secrets: *model-credentials
+  web:
+    environment:
+      SITE_URL: http://127.0.0.1:4320
+      AIHOT_RELEASE: 8fdfcd7
+    ports: !override
+      - "127.0.0.1:4320:3000"
+
+secrets:
+  company-model:
+    file: ./.env.company-model
